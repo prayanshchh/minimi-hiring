@@ -1,5 +1,3 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
-
 # Chat agent with web search and dated memory
 
 A chat agent with web search that remembers every conversation by date, so it can tell you what it said back then and whether it is still true.
