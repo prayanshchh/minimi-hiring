@@ -6,6 +6,12 @@ A chat agent whose only tool is web search, and which remembers past conversatio
 
 How it works and why: **[DESIGN.md](DESIGN.md)**.
 
+## Demo
+
+[![The agent answering "Last Tuesday I asked you about Postgres hosting. Has any pricing changed since then?"](docs/demo.gif)](docs/demo.mp4)
+
+On the seeded history below, in real time: it finds last Tuesday's chat, reads the prices it gave and the pricing pages it saved that day, searches the web today, and compares the three for each provider. It answers in 16 seconds, and catches that its own Supabase price was wrong the first time. [Watch the full-quality video](docs/demo.mp4).
+
 ## Run it
 
 Requires Node 20+.
@@ -60,18 +66,33 @@ Click **View memories** in the sidebar (or open http://localhost:3000/memories.h
 | `npm run dev` | server + chat UI; backfills any missing memories on startup |
 | `npm run seed` | creates a demo user with 8 dated sessions (replaces the previous seed) |
 | `npm test` | deterministic unit and integration tests (no API keys needed) |
-| `npm run eval` | seeds a throwaway in-memory DB, asserts retrieval for every scenario, prints answers. `-- --no-answers` skips web search; `-- --write` updates the results table below |
+| `npm run eval` | seeds a throwaway in-memory DB, asserts retrieval for every scenario, prints answers. `-- --no-answers` skips web search |
 | `npm run typecheck` | `tsc --noEmit` |
 
 ## Tests and evaluation
 
-`npm test` runs 61 deterministic tests that need no API keys or model download. They cover dates and timezones, the Answerer's prompt and its history tools, retrieval on a real database, both quote checks (the answer's and the memories'), and full turns with mocked models.
+`npm test` runs 63 deterministic tests that need no API keys or model download. They cover dates and timezones, the Answerer's prompt and its history tools, retrieval on a real database, both quote checks (the answer's and the memories'), and full turns with mocked models.
 
-`npm run eval` seeds the demo scenarios into a throwaway database, checks which chats the Retriever finds for 13 cases, and prints the agent's answers for review. It also prints how well the embedding similarity separates on-topic from off-topic chats, to tune the relevance bar. `npm run eval -- --write` records the results here:
+`npm run eval` seeds the demo scenarios into a throwaway database, checks which chats the Retriever finds for 13 cases, and prints the agent's answers for review. It also prints how well the embedding similarity separates on-topic from off-topic chats, to tune the relevance bar.
 
-<!-- eval:start -->
-Not yet run with live keys. Run `npm run eval -- --write` to fill this table.
-<!-- eval:end -->
+### The hard test
+
+`scripts/persona/` plays 56 messages from a made-up user, Riya, through the real agent, each at its own date and time between 2 and 21 November 2026. Then it asks 28 questions about them: lists she changed and then accepted, suggestions she never took, a decision she reversed, facts that changed, a false premise, a topic she never brought up, and the brief's three example questions.
+
+Latest run, on 22 Nov 2026, with Sonnet 5.5 answering and Haiku 5.5 planning and writing memories. Each answer was checked against what its question should find:
+
+| Questions | Correct | Partly correct | Wrong | Median first word | Median full answer | Cost of the 28 answers |
+|---|---|---|---|---|---|---|
+| 28 | 26 | 2 | 0 | 3.4 s | 6.5 s | $0.72 |
+
+The two partly correct answers: one took back a list it had rightly given earlier in the chat, and one put a price next to the wrong source number.
+
+**Every question, with its full answer, the steps it took and its grade, is in [docs/results/hard-test.md](docs/results/hard-test.md)**, along with the 56 history messages and the memories written from each. The raw run is in [hard-test-run.json](docs/results/hard-test-run.json).
+
+```bash
+npx tsx scripts/persona/run.ts --set=hard --tests-at=2026-11-21T17:20   # about $2.40, in ./data-persona-hard
+npx tsx scripts/persona/report.ts --dir=./data-persona-hard --answers
+```
 
 ## Layout
 
@@ -88,7 +109,7 @@ src/
   prompts/           every LLM prompt, one file each
   config.ts          every tunable number, with its reason
 public/              the chat page (no build step)
-scripts/             seed, eval, shared scenarios; persona/ = the 50-message Riya dataset
+scripts/             seed, eval, shared scenarios; persona/ = the hard test (Riya's 56 messages, 28 questions)
 test/                vitest
 ```
 
