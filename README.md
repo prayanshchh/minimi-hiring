@@ -8,9 +8,9 @@ How it works and why: **[DESIGN.md](DESIGN.md)**.
 
 ## Demo
 
-[![The agent answering "Last Tuesday I asked you about Postgres hosting. Has any pricing changed since then?"](docs/demo.gif)](docs/demo.mp4)
+[![The agent answering "On Tuesday 17 November I asked you about Postgres hosting. Has any pricing changed since then?"](docs/demo.gif)](docs/demo.mp4)
 
-On the seeded history below, in real time: it finds last Tuesday's chat, reads the prices it gave and the pricing pages it saved that day, searches the web today, and compares the three for each provider. It answers in 16 seconds, and catches that its own Supabase price was wrong the first time. [Watch the full-quality video](docs/demo.mp4).
+On Riya's history from [the hard test](#the-hard-test), in real time. It finds the Tue 17 Nov chat through its memories, reads the pricing pages it saved that day, searches the web today, and compares then and now for Neon, Supabase and Render. It answers in 13 seconds. It also corrects its own 17 Nov answer, which named Supabase's free tier when Riya chose Neon's a few minutes later. The Memories page then shows the new memory written from this question. [Watch the full-quality video](docs/demo.mp4).
 
 ## Run it
 
