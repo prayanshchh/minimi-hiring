@@ -1,34 +1,27 @@
 # Chat agent with web search and dated memory
 
-A chat agent with web search that remembers every conversation by date, so it can tell you what it said back then and whether it is still true.
+Remembers every conversation by date, so it can tell you what it said back then and whether it is still true.
 
-**[Read the design](DESIGN.md)** · **[Read the test report](docs/results/hard-test.md)**
-
-## Demo
+[Design](DESIGN.md) · [Test report](docs/results/hard-test.md)
 
 https://github.com/user-attachments/assets/ac9d4f55-b2c8-4d3a-8802-3a0ed22b185e
 
-## Run
+## Results
 
-Requires Node 20 or newer.
+- **Hard test: 26 of 28 correct, 2 partly correct, 0 wrong.** A made-up user sends 56 messages over three weeks, then asks 28 questions about them, with Claude Sonnet 5.5 and live web search. Median 3.4 s to the first word; $0.72 for the 28 answers. The [test report](docs/results/hard-test.md) has every answer and its grade.
+- **Retrieval eval: 12 of 13** (`npm run eval`). The miss: asked about email tools on a day with no chats, it offered a CRM chat from the day before instead of the email-tools chat five days earlier.
+- **63 unit and integration tests pass** (`npm test`), and `npm run typecheck` is clean.
+
+## Getting started
+
+Needs Node 20+, an Anthropic key and an Exa key.
 
 ```bash
-cp .env.example .env   # add your Anthropic and Exa keys
+cp .env.example .env   # paste in both keys
 npm install
-npm run dev
+npm run dev            # http://localhost:3000
 ```
 
-Open http://localhost:3000. The first start downloads the embedding model once (about 315 MB); after that it starts in seconds. **View memories** in the sidebar shows what it remembers about you.
+The first start downloads the embedding model once (about 315 MB). **View memories** in the sidebar shows what it remembers about you.
 
-To try it on a dated history, stop the server, run `npm run seed`, start it again and open http://localhost:3000/?seed=1. The seed prints questions to ask, such as *"Last Tuesday I asked you about Postgres hosting. Has any pricing changed since then?"*
-
-## Tested
-
-| What | How | Latest |
-| --- | --- | --- |
-| Unit and integration tests | `npm test`, with mocked models and an in-memory Postgres | 63 passing |
-| Retrieval eval | `npm run eval`: 8 dated chats seeded into a fresh database; checks which chats the Retriever finds for each question | 12 / 13 on 2 Dec 2026 |
-| Hard test | `scripts/persona/`: a made-up user's 56 messages over three weeks, then 28 questions through the real agent with live web search | 26 correct, 2 partly correct, 0 wrong on Claude Sonnet 5.5; median 3.4 s to first word; $0.72 for the 28 answers |
-| Types | `npm run typecheck` | Clean |
-
-The hard test needs API keys and spends real money (about $2.40 a run), so it runs on demand. Its [report](docs/results/hard-test.md) shows each question's answer, web searches, past chats read, timing and grade. The retrieval eval's one miss: asked about email tools on a day with no chats, it offered a CRM chat from the day before instead of the email-tools chat five days earlier.
+For a ready-made dated history: stop the server, run `npm run seed`, start it again and open http://localhost:3000/?seed=1. The seed prints questions to ask, such as *"Last Tuesday I asked you about Postgres hosting. Has any pricing changed since then?"*
