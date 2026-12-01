@@ -1,6 +1,6 @@
 # Hard test: every question and answer
 
-This is the full record of the run summarised in the [README](../../README.md#the-hard-test).
+This is the full record of the run summarised in the [README](../../README.md#tested).
 
 **The test.** A made-up user, Riya, sends 56 messages to the real agent, each at its own date and time between Mon 2 Nov and Sat 21 Nov 2026 (Asia/Kolkata). The agent answers each one as it would in the app: it searches the web, and the Memory writer saves memories after every reply. Then, on Sat 21 Nov at 17:20, Riya asks 28 questions about all of it, each in a new chat (#75 is a follow-up in #74's chat). The questions cover lists she changed and then accepted, suggestions she never took, a decision she reversed, facts that changed, a false premise, a topic she never brought up, and the brief's three example questions.
 
